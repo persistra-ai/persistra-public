@@ -37,8 +37,8 @@ On pure recall benchmarks, these systems are strong. PCS does not compete with t
 State in PCS is not recollection — it is *records*: approved decisions with provenance, constraints with enforcement modes, anchored intent. The authority to admit, select, and enforce that state sits outside the model, at runtime, before action:
 
 - **Governed admission:** nothing becomes durable state without approval; records carry provenance and supersession history
-- **Deterministic selection:** what state enters context is chosen reproducibly, under budget, by the Contextual Salience Engine — not by prompt luck
-- **Runtime enforcement:** actions that violate recorded constraints are refused before execution, with the decision ID and rationale in the refusal
+- **Deterministic selection:** what state enters context is chosen reproducibly, under budget — not by prompt luck. (Scope note from our own benchmark campaign: *authority-weighted* selection was pre-registered, tested, and refuted for aggregate QA quality; structure-first selection is the default, with authority rendered selectively. We publish that refutation because selection claims should be earned, not assumed)
+- **Runtime enforcement:** where invocation is mediated by the substrate (the setting the conformance suite validates), actions that violate recorded constraints are refused before execution, with the decision ID and rationale in the refusal. In agent settings where the substrate is consulted rather than interposed, verdicts are deterministic, signed, and audit-chained — *attributable, not yet interposed* — and pattern coverage is measured and published, including its current limits
 - **Receipts:** cryptographically chained evidence of what state was selected, which policy applied, and what the boundary trace shows — including the non-spoofable guarantee that continuity came through governed records, not an injected transcript
 
 A system in which the agent writes, edits, and consumes its own memory has no authoritative record. A system with governed admission and runtime enforcement does.
@@ -107,5 +107,14 @@ PCS answers all five with runtime-enforced mechanisms validated in the conforman
 | On engine replacement | Recollections may transfer | Obligations transfer; transition recorded |
 | Evidence model | Logs, benchmarks | Receipts, leveled conformance artifacts |
 | Evaluated as | A feature | Infrastructure |
+
+## Where This Has Been Tested Since
+
+This document's distinction is not only architectural; parts of it are now measured on public benchmarks, with pre-registered protocols and published refutations:
+
+- **Structured records vs. retrieval at scale (BEAM, ICLR 2026 benchmark):** structured claim records beat a conventional RAG configuration at both tiers tested, with the margin widening at 10M tokens — while the same campaign *refuted* three of our own pre-registered hypotheses, including that the authority layer improves aggregate QA. The refutations are in the public registry alongside the wins; that is the point.
+- **Memory portability:** independent work (arXiv 2609.05339) found fixed-schema memory survives model swaps where model-written memory does not. PCS records are schema-fixed by design; a writer-and-reader portability protocol on a public benchmark was registered before any result existed.
+- **Cross-vendor obligation transfer:** demonstrated live — a project's decisions, constraints, and refusal behavior carried from a frontier vendor's agent to an open-weight model with no shared context, with the swap in the audit lineage.
+- **Enforcement coverage:** measured against our own adversarial sets and published with its unflattering baseline, which is why rule coverage is estimated per rule and displayed before ratification rather than assumed.
 
 **See also:** [WHY_NOT_RAG.md](WHY_NOT_RAG.md) for the retrieval-layer distinction, [EVALUATION_FRAMEWORK.md](EVALUATION_FRAMEWORK.md) for the evaluation paradigm, and [VALIDATION_SUMMARY.md](VALIDATION_SUMMARY.md) for the complete test evidence.

@@ -12,9 +12,9 @@ They ask models to do three jobs at once:
 - carry continuity,
 - and act as the temporary home for decisions, constraints, identity, context, and project state.
 
-That architecture is fundamentally unstable.
+We argue that architecture is structurally unstable — a thesis, stated as one, with the evidence trail noted at the end of this document.
 
-It is why current systems:
+It is consistent with why current systems:
 
 - lose the plot on long-horizon work,
 - drift from constraints,
@@ -724,3 +724,7 @@ PCS is the beginning of the missing layer that makes that fact architecturally u
 - **Validation Evidence:** [VALIDATION_SUMMARY.md](VALIDATION_SUMMARY.md)
 - **Glossary:** [GLOSSARY.md](GLOSSARY.md)
 - **Getting Started:** [README.md](README.md)
+
+---
+
+*Evidence status: the failure modes above are widely observed; our own measured contributions are published — paste-condition results (55% compliance n=30; 0/20 under revision pressure), benchmark results on structured state vs. retrieval (BEAM campaign, pre-registered, refutations included), live cross-vendor continuity, and measured enforcement-coverage limits. Where this document argues consequence rather than measurement, it says "we argue." The market-structure question — whether a distinct substrate layer gets adopted — is a bet under test, not a conclusion.*

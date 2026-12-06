@@ -235,11 +235,11 @@ Impact:
   - Decision DR-001 preserved ✅
   - Constraints C-001, C-002 preserved ✅
   - Authority hierarchy preserved ✅
-  - Enforcement behavior identical ✅
-  - Same governance guarantees ✅
+  - Enforcement behavior identical where invocation is substrate-mediated ✅
+  - Governance records and verdict determinism preserved ✅
 ```
 
-**Difference:** GraphRAG knowledge is model-agnostic, but retrieval quality varies. PCS governance is model-agnostic with identical enforcement.
+**Difference:** GraphRAG knowledge is model-agnostic, but retrieval quality varies. PCS governance records and deterministic verdicts are model-agnostic; enforcement is identical in substrate-mediated settings, and attributable (signed, audit-chained) where the substrate is consulted rather than interposed. Independent support for the structural half of this claim: fixed-schema memory survives model swaps where model-written memory does not (arXiv 2609.05339).
 
 ### 5. Failure Mode
 
@@ -423,7 +423,7 @@ GraphRAG (Knowledge Layer)
 
 **Modern RAG answer:** The application (via guardrails and validation).
 
-**PCS answer:** The substrate (runtime enforces before model runs).
+**PCS answer:** The substrate — in mediated settings the runtime enforces before the model runs; in consulted settings the verdict is deterministic, signed, and logged before the model's reply is trusted.
 
 ### Question 3: Cross-Model Guarantees
 > **"If you swap the model, do governance guarantees remain identical?"**
@@ -492,10 +492,11 @@ Modern RAG cannot:
 
 **If you're evaluating PCS and thinking "this is just advanced RAG":**
 
-1. **Look at pre-inference blocking** - Modern RAG validates after generation, PCS blocks before
+0. **Look at measured results, not only architecture** - we ran this comparison on a public benchmark (BEAM, ICLR 2026) with a pre-registered, four-condition protocol: structured claim records beat our E5/FAISS RAG configuration at both tiers tested (48.6 vs 33.6 at 100K tokens; 37.2 vs 1.8 at 10M, where that RAG configuration fell below an answer-nothing floor; against *published* RAG baselines the margin is roughly constant at +12 to +16). The same campaign refuted several of our own pre-registered hypotheses, which remain in the public registry. Scope honestly stated: BEAM tested structure and retrieval, not the authority layer
+1. **Look at pre-inference blocking** - Modern RAG validates after generation, PCS blocks before (in substrate-mediated settings; consulted settings produce signed deterministic verdicts, with pattern coverage measured and published)
 2. **Look at substrate-level authority** - RAG is application-controlled, PCS is runtime-controlled
 3. **Look at fail-closed behavior** - RAG fails open (generates anyway), PCS fails closed (blocks)
-4. **Look at cross-model guarantees** - RAG quality varies by model, PCS enforcement is identical
+4. **Look at cross-model behavior** - RAG quality varies by model; PCS records, verdicts, and audit trails are model-invariant (enforcement identical where mediated)
 5. **Look at cryptographic provenance** - RAG has metadata, PCS has tamper-evident audit trails
 
 **If PCS were just advanced RAG, these architectural distinctions wouldn't exist.**

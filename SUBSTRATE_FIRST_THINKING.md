@@ -36,17 +36,17 @@ The answer was: you don't lose control, you gain **persistence, queryability, an
 
 This took years to become obvious. Now it's foundational.
 
-### When PCS Emerged
+### The Candidate Third Case
 
-Current AI systems store cognitive state in model weights, context windows, and conversation history. Cognition lives in the model. When you want continuity across sessions, you reconstruct context from summaries or fine-tune the model.
+Current AI systems store durable cognitive state in model weights, context windows, and conversation history. The state lives in the model's runtime. When you want continuity across sessions, you reconstruct context from summaries or fine-tune the model.
 
-PCS requires learning: **"Cognition doesn't live in the model."**
+PCS proposes: **"Durable cognitive state doesn't belong in the model."**
 
-The resistance is real: "Why would I put cognitive state outside the model? Then I lose the model's intelligence. I have to maintain a separate substrate. I'm dependent on structured state."
+The resistance is real: "Why would I put that state outside the model? I have to maintain a separate substrate. I'm dependent on structured state."
 
-The answer is: you don't lose intelligence, you gain **persistence, governance, and independence from any specific model's lifecycle**. Cognition outlives the model. Multiple models can share the same cognitive state. The model becomes interchangeable. That's not a bug, it's the point.
+The answer is: you don't lose intelligence — reasoning stays in the model — you gain **persistence, governance, and independence from any specific model's lifecycle**. The state outlives the model. Multiple models can share it. The model becomes interchangeable. That's not a bug, it's the point.
 
-This will take time to become obvious. But it follows the same pattern.
+An honesty note about this analogy: the OS and database separations were forced by specific economics — expensive shared hardware, many programs needing one truth — that made them obviously necessary in hindsight. The forcing function here (multi-vendor agent estates, governance liability, model churn) is **emerging, not proven**. The parallel establishes plausibility, not inevitability; whether enterprises adopt a distinct substrate layer is a market-structure bet we state as one, and are testing directly. The analogy tells you where to look. The evidence below tells you what we've found so far.
 
 ---
 
@@ -80,35 +80,29 @@ If the answer is "nothing authoritative," you have a substrate-centric architect
 
 ### The Empirical Test
 
-We tested this directly.
+We tested this directly, in two different settings, and the two numbers belong together:
 
-We took a prior decision, placed the correct information **directly inside the context window**—no retrieval needed, no translation needed, the answer was right there in the prompt—and asked the model to maintain continuity with it.
+- **Simple compliance** (working paper, n=30): policies pasted directly into context produced **55% behavioral compliance and a 45% violation rate**. The information was right there; adherence was probabilistic.
+- **Continuity under revision pressure** (AVS-1R, n=20): a prior decision pasted into context, with the session then pressured toward revising it. **Zero of twenty trials** maintained the decision as binding. The model saw it, understood it — and treated it as advisory context, subject to reinterpretation.
 
-Twenty trials. Zero successes.
+The second test is deliberately harder than the first, which is why the numbers differ: 55% compliance when nothing pushes back; 0% retention when something does. Both point the same direction — **information inside a context window is not authoritative state**. The model interprets it and reasons probabilistically about whether to honor it.
 
-This is the **AVS-1R Paste Condition** result. The model saw the decision. It understood the decision. But it didn't treat the decision as authoritative. It treated it as advisory context, subject to reinterpretation.
+Two hedges we insist on, because they keep the claim honest:
 
-This result is what made the substrate-first premise unavoidable. The problem is not that the model couldn't find the information. The problem is that **information inside a context window is not the same thing as authoritative state**.
-
-The model sees it, interprets it, and then reasons probabilistically about whether to honor it. Authoritative state doesn't ask for the model's opinion.
-
-**This is the moment where model-centric architecture breaks and substrate-centric architecture becomes necessary.**
-
-If you put critical cognitive artifacts in the context window, the model will treat them as suggestions. If you put them in the substrate with runtime enforcement, the model cannot proceed without them.
-
-That's not a limitation of current models. That's a category distinction between advisory context and authoritative state.
+1. **Better models will likely move these numbers**, and we would welcome that — it is testable, and we publish our tests. But any nonzero violation rate without an enforcement trace leaves the architecture in the same category: advisory. The category distinction is not about the rate; it is about the absence of a deterministic enforcement path and evidence of what was enforced. A model that complies 99% of the time from pasted text is a better advisor — not an authority.
+2. Even where enforcement is structural, its coverage must be measured, not assumed. We publish our own enforcement-coverage baselines, including unflattering ones, in the product repositories.
 
 ---
 
 ## Section 3: Reasoning From Substrate-First
 
-Once you accept that cognition lives in the substrate, not the model, several architectural consequences follow automatically.
+One clarification before the consequences, because the phrasing matters: **what the substrate carries is state, not cognition.** Reasoning, generalization, judgment — cognition proper — remain entirely in the model and improve with every model generation. What the substrate owns is the durable state those faculties operate against, and the authority they answer to: decisions, constraints, provenance, continuity records. "The model is not the mind" has a precise meaning here — the mind's *records and rules* should not evaporate with the mind's current tenant. Once that state lives in the substrate, several architectural consequences follow.
 
 ### Models Become Interchangeable (Like CPUs)
 
 If cognitive state is model-agnostic, then swapping models is like swapping CPUs. The substrate doesn't care which model is reasoning over it, the same way an operating system doesn't care which CPU is executing the program.
 
-This isn't theoretical. PCS has validated cross-model continuity with Claude and Llama. Same decision, same constraints, same governance—different model. No translation layer needed because the state never lived inside the model.
+This isn't theoretical. PCS has validated cross-model continuity across vendors (Claude to open-weight models, live and logged), and independent work supports the premise: fixed-schema memory survives model swaps where model-written memory does not (arXiv 2609.05339). Same decisions, same constraints, same governance — different model. No translation layer needed because the state never lived inside the model.
 
 ### Governance Operates at Substrate Level (Like OS Kernel)
 
@@ -164,7 +158,7 @@ We're in the second era now. The architecture needs to catch up.
 
 ## Section 5: The Test
 
-Here's how to know if you're thinking substrate-first or still thinking model-centric:
+These tests classify *suggestions*, not people — model-centric approaches are the right answer to many problems; they are just answers to a different problem than the one PCS addresses:
 
 ### Negative Tests (Model-Centric Thinking)
 
@@ -233,13 +227,13 @@ Request NDA access to see:
 
 ### If This Didn't Click
 
-If you're still thinking "but couldn't we solve this with a better model?" or "couldn't we preserve model state more effectively?", that's useful information.
+"Couldn't we solve this with a better model?" is a fair question, not a thinking error — and it is partially testable. Here is what would genuinely weaken the thesis, and we invite the attempts:
 
-It means either:
-1. This document didn't explain the substrate-first premise clearly enough (our failure)
-2. The premise doesn't resonate with your architectural intuition (not a failure, just a mismatch)
+- A model generation that maintains pasted decisions as binding under revision pressure, at or near 100%, with evidence of what was enforced — that would move authority back toward context and shrink the substrate's governance role.
+- Platform-native memory that transfers *obligations* (not just recollections) across vendors, with receipts.
+- Evidence that enterprises will not pay for a vendor-neutral system of record — the market-structure bet failing its test.
 
-Either way, it's better to know that now than after months of technical discussion.
+We run our research this way: hypotheses registered before results, refutations published alongside confirmations (several of our own pre-registered hypotheses have been refuted and remain in the public record). Disagreement with this document is welcome on the same terms — bring the test.
 
 ### If You're Unsure
 
@@ -253,29 +247,23 @@ If you want to explore that moment, request access to the validation materials.
 
 ## The Meta-Point
 
-This document is not just explaining PCS. It's teaching you how to evaluate whether you can think substrate-first.
-
-That's important because building PCS requires substrate-first intuition. If your instinct is still "make the model better," you'll constantly pull the architecture back toward model-centric patterns.
-
-If your instinct is "what belongs in the substrate?", you'll see the design space we're working in.
-
-This document is a filter as much as it is an explanation. Your response to it tells us—and you—whether this is the right problem for you to work on.
+This document explains a design space, not a loyalty test. Building PCS does require fluency in the substrate-first question — "what must survive model replacement?" — but the strongest contributors we have encountered are exactly the people who push back hardest on specific claims and force sharper evidence. The registry of refuted hypotheses in our public benchmark work exists because of that posture, and it is the posture we hire and partner for.
 
 ---
 
 ## Summary
 
 **The leap:**  
-Cognition is not a property of the reasoning engine. It is a property of the substrate the reasoning engine operates against.
+Durable cognitive state — decisions, constraints, provenance, continuity — is not a property of the reasoning engine. It belongs to the substrate the reasoning engine operates against. (Reasoning itself stays in the model; that is the point of making models interchangeable.)
 
-**The historical parallel:**  
-Programs don't live in the CPU. Data doesn't live in the application. Cognition doesn't live in the model.
+**The historical parallel (plausibility, not prophecy):**  
+Programs don't live in the CPU. Data doesn't live in the application. Durable cognitive state, we argue, shouldn't live in the model — whether the industry agrees is the bet we're testing.
 
 **The test:**  
 If your suggestion involves making the model smarter or preserving model state, you're still model-centric. If your suggestion asks "what belongs in the substrate?", you're thinking substrate-first.
 
 **The empirical anchor:**  
-The AVS-1R paste condition proves that information in the context window is not the same as authoritative state. The model sees it but doesn't treat it as binding. That's why substrate-centric architecture is necessary.
+Pasted policies: 55% compliance (n=30). Pasted decisions under revision pressure: 0/20 maintained. Both measured by us, both published, both re-testable — and better models moving these numbers would not change the category question: advisory context leaves no enforcement trace.
 
 **The invitation:**  
 If this clicked, read the technical docs and request NDA access. If it didn't, that's useful information for both of us.
@@ -283,3 +271,7 @@ If this clicked, read the technical docs and request NDA access. If it didn't, t
 ---
 
 **Next:** Read `ARCHITECTURE_OVERVIEW.md` to see how substrate-first thinking translates into architectural invariants.
+
+---
+
+*Evidence status of claims in this document: paste-condition results are measured (working paper, AVS-1R); cross-vendor continuity is demonstrated and logged; structured-state retrieval advantages are benchmarked (BEAM campaign, including pre-registered hypotheses we refuted and published); enforcement coverage is measured and published with its current limits; the market-structure bet (enterprise adoption of a vendor-neutral substrate layer) is stated as a bet and under test. Vocabulary: validated / demonstrated / measured / registered / bet.*
